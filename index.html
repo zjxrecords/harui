@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuih Lapis AR · Practical 9B sample</title>
+  <!-- The AR engine (Google model-viewer). Keep this file in the same folder. -->
+  <script type="module" src="model-viewer.min.js"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #F4EFE6; color: #1E1838; text-align: center; }
+    h1 { margin: 18px 0 4px; font-size: 26px; }
+    p.sub { margin: 0 0 10px; color: #6B6680; }
+    model-viewer { width: 100%; height: 70vh; background: linear-gradient(#FFF8EE, #EADFCF); }
+    /* 2D labels that stick to points on the 3D model (hotspots) */
+    .label { background: rgba(20,16,31,0.88); color: #fff; border: 2px solid #3DD6D0; border-radius: 10px;
+             padding: 6px 10px; font-size: 14px; font-weight: bold; white-space: nowrap; }
+    .label:not([data-visible]) { opacity: 0; }  /* hide a label when it is behind the kuih */
+    .label small { display: block; color: #3DD6D0; font-weight: normal; }
+    /* Our own AR button */
+    #ar-btn { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: #3DD6D0; color: #1E1838;
+              border: none; border-radius: 30px; padding: 14px 26px; font-size: 18px; font-weight: bold; }
+    #prompt { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #F5B841; color: #1E1838;
+              border-radius: 20px; padding: 8px 16px; font-weight: bold; display: none; }
+    #taste { background: #E8467C; color: #fff; border: none; border-radius: 30px; padding: 14px 30px; font-size: 18px; font-weight: bold; margin: 14px; }
+    #fact { display: none; max-width: 420px; margin: 0 auto 20px; background: #fff; border-left: 6px solid #E8467C; padding: 12px 16px; text-align: left; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Kuih Lapis AR</h1>
+  <p class="sub">Practical 9B sample · BMIM2033</p>
+
+  <model-viewer id="kuih"
+    src="kuih_lapis.glb"
+    alt="A 3D piece of kuih lapis on a banana leaf"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+    camera-controls auto-rotate shadow-intensity="1" exposure="1.1"
+    camera-orbit="35deg 65deg 0.3m">
+
+    <!-- 2D labels pinned to 3D points (x y z in metres) -->
+    <div class="label" slot="hotspot-top" data-position="0 0.046 0" data-normal="0 1 0" data-visibility-attribute="visible">Kuih lapis<small>9 colourful layers</small></div>
+    <div class="label" slot="hotspot-leaf" data-position="0.045 0.002 0.045" data-normal="0.7 0.3 0.7" data-visibility-attribute="visible">Daun pisang<small>banana leaf</small></div>
+
+    <!-- Interface: our own AR button and a helper prompt -->
+    <button slot="ar-button" id="ar-btn">📱 View on your table</button>
+    <div id="prompt">Move your phone slowly to find a table…</div>
+  </model-viewer>
+
+  <button id="taste">Tap to taste</button>
+  <div id="fact"><b>Did you know?</b> Kuih lapis is steamed one thin layer at a time, so a single piece can take hours to make.</div>
+
+  <script>
+    const mv = document.querySelector('#kuih');
+    const prompt = document.querySelector('#prompt');
+    // Show a prompt while AR is looking for a surface
+    mv.addEventListener('ar-status', (e) => {
+      prompt.style.display = (e.detail.status === 'session-started') ? 'block' : 'none';
+    });
+    // "Tap to taste": show a fact, spin the kuih and play a short "ding"
+    document.querySelector('#taste').addEventListener('click', () => {
+      document.querySelector('#fact').style.display = 'block';
+      mv.cameraOrbit = '215deg 65deg 0.3m';
+      const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 1568; g.gain.setValueAtTime(0.3, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.8);
+    });
+  </script>
+</body>
+</html>
